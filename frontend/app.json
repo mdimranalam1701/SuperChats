@@ -1,0 +1,43 @@
+{
+    "expo": {
+        "name": "ChatSystem",
+        "slug": "chat-system",
+        "version": "1.0.0",
+        "orientation": "portrait",
+        "icon": "./assets/icon.png",
+        "userInterfaceStyle": "automatic",
+        "scheme": "chatsystem",
+        "splash": {
+            "image": "./assets/splash.png",
+            "resizeMode": "contain",
+            "backgroundColor": "#4F46E5"
+        },
+        "assetBundlePatterns": [
+            "**/*"
+        ],
+        "ios": {
+            "supportsTablet": true,
+            "bundleIdentifier": "com.chatsystem.app",
+            "infoPlist": {
+                "NSCameraUsageDescription": "Allow access to camera for profile photos and media sharing",
+                "NSPhotoLibraryUsageDescription": "Allow access to photo library for sharing images"
+            }
+        },
+        "android": {
+            "adaptiveIcon": {
+                "foregroundImage": "./assets/adaptive-icon.png",
+                "backgroundColor": "#4F46E5"
+            },
+            "package": "com.chatsystem.app",
+            "permissions": [
+                "CAMERA",
+                "READ_EXTERNAL_STORAGE",
+                "WRITE_EXTERNAL_STORAGE"
+            ]
+        },
+        "plugins": [
+            "expo-secure-store",
+            "expo-image-picker"
+        ]
+    }
+}

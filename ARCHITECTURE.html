@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat System — Architecture Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.85;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* ── Flow Section ──────────────────────────── */
+        .flow-section {
+            margin-bottom: 60px;
+        }
+
+        .flow-section h2 {
+            font-size: 1.6rem;
+            color: #818CF8;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flow-section h2 .step-num {
+            background: #4F46E5;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .flow-section .subtitle {
+            color: #94A3B8;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        /* ── Architecture Diagram ──────────────────── */
+        .arch-diagram {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            gap: 16px;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .arch-box {
+            background: #1E293B;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .arch-box:hover {
+            border-color: #4F46E5;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(79, 70, 229, 0.2);
+        }
+
+        .arch-box .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .arch-box h3 {
+            font-size: 1.1rem;
+            color: #F8FAFC;
+            margin-bottom: 6px;
+        }
+
+        .arch-box p {
+            font-size: 0.85rem;
+            color: #94A3B8;
+            line-height: 1.5;
+        }
+
+        .arch-box.client {
+            border-color: #10B981;
+        }
+
+        .arch-box.server {
+            border-color: #3B82F6;
+        }
+
+        .arch-box.data {
+            border-color: #F59E0B;
+        }
+
+        .arrow {
+            font-size: 2rem;
+            color: #4F46E5;
+            text-align: center;
+        }
+
+        /* ── Flow Cards ────────────────────────────── */
+        .flow-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .flow-card {
+            background: #1E293B;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #4F46E5;
+            transition: all 0.3s;
+        }
+
+        .flow-card:hover {
+            transform: translateX(6px);
+            border-left-color: #818CF8;
+        }
+
+        .flow-card h4 {
+            color: #F8FAFC;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .flow-card p {
+            color: #94A3B8;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .flow-card .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .tag.http {
+            background: #1E3A5F;
+            color: #60A5FA;
+        }
+
+        .tag.ws {
+            background: #14532D;
+            color: #4ADE80;
+        }
+
+        .tag.db {
+            background: #451A03;
+            color: #FCD34D;
+        }
+
+        .tag.push {
+            background: #4C1D95;
+            color: #C4B5FD;
+        }
+
+        /* ── Sequence Diagram (CSS-only) ───────────── */
+        .sequence {
+            background: #1E293B;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .seq-row {
+            display: grid;
+            grid-template-columns: 140px 1fr 140px;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .seq-entity {
+            background: #334155;
+            border-radius: 8px;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #F8FAFC;
+        }
+
+        .seq-entity.client {
+            border: 2px solid #10B981;
+        }
+
+        .seq-entity.server {
+            border: 2px solid #3B82F6;
+        }
+
+        .seq-entity.db {
+            border: 2px solid #F59E0B;
+        }
+
+        .seq-arrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .seq-arrow::after {
+            content: '→';
+            font-size: 1.2rem;
+            margin-left: auto;
+        }
+
+        .seq-arrow.left::after {
+            content: '←';
+        }
+
+        .seq-arrow.both::after {
+            content: '↔';
+        }
+
+        .seq-arrow.http {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60A5FA;
+        }
+
+        .seq-arrow.ws {
+            background: rgba(16, 185, 129, 0.15);
+            color: #4ADE80;
+        }
+
+        .seq-arrow.db {
+            background: rgba(245, 158, 11, 0.15);
+            color: #FCD34D;
+        }
+
+        .seq-arrow.push {
+            background: rgba(139, 92, 246, 0.15);
+            color: #C4B5FD;
+        }
+
+        .seq-divider {
+            border-bottom: 1px dashed #334155;
+            margin: 16px 0;
+            grid-column: 1 / -1;
+        }
+
+        .seq-group {
+            background: rgba(79, 70, 229, 0.08);
+            border: 1px dashed #4F46E5;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px 0;
+            grid-column: 1 / -1;
+        }
+
+        .seq-group-title {
+            color: #818CF8;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        /* ── Feature Grid ──────────────────────────── */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .feature-item {
+            background: #1E293B;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #334155;
+        }
+
+        .feature-item:hover {
+            border-color: #4F46E5;
+            transform: scale(1.03);
+        }
+
+        .feature-item .emoji {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .feature-item h4 {
+            color: #F8FAFC;
+            margin-bottom: 6px;
+        }
+
+        .feature-item p {
+            color: #94A3B8;
+            font-size: 0.8rem;
+        }
+
+        /* ── Socket Events Table ───────────────────── */
+        .events-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .events-table th {
+            background: #334155;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.85rem;
+            color: #F8FAFC;
+        }
+
+        .events-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #1E293B;
+            font-size: 0.83rem;
+            color: #CBD5E1;
+        }
+
+        .events-table tr:nth-child(even) {
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        .events-table .dir {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .dir.up {
+            background: rgba(16, 185, 129, 0.2);
+            color: #4ADE80;
+        }
+
+        .dir.down {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60A5FA;
+        }
+
+        .dir.both {
+            background: rgba(139, 92, 246, 0.2);
+            color: #C4B5FD;
+        }
+
+        /* ── Timeline ──────────────────────────────── */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+            margin-top: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 16px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #4F46E5, #7C3AED, #10B981);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+            padding: 16px 20px;
+            background: #1E293B;
+            border-radius: 12px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -32px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4F46E5;
+            border: 3px solid #0f172a;
+        }
+
+        .timeline-item h4 {
+            color: #F8FAFC;
+            margin-bottom: 6px;
+        }
+
+        .timeline-item p {
+            color: #94A3B8;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        /* ── Code Snippet ──────────────────────────── */
+        .code-block {
+            background: #0D1117;
+            border: 1px solid #30363D;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            color: #C9D1D9;
+        }
+
+        .code-block .kw {
+            color: #FF7B72;
+        }
+
+        .code-block .str {
+            color: #A5D6FF;
+        }
+
+        .code-block .fn {
+            color: #D2A8FF;
+        }
+
+        .code-block .cm {
+            color: #8B949E;
+        }
+
+        .code-block .num {
+            color: #79C0FF;
+        }
+
+        /* ── Responsive ────────────────────────────── */
+        @media (max-width: 768px) {
+            .arch-diagram {
+                grid-template-columns: 1fr;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+
+            .seq-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════════════════════ -->
+    <!-- HEADER                                             -->
+    <!-- ══════════════════════════════════════════════════ -->
+    <div class="header">
+        <h1>💬 Chat System — Full Architecture</h1>
+        <p>React Native + Express + Socket.io + MongoDB | End-to-End Flow Visualizer</p>
+    </div>
+
+    <div class="container">
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 1. HIGH-LEVEL ARCHITECTURE                         -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">1</span> High-Level Architecture</h2>
+            <p class="subtitle">Two communication channels: HTTP REST for CRUD, WebSockets for real-time</p>
+
+            <div class="arch-diagram">
+                <div class="arch-box client">
+                    <div class="icon">📱</div>
+                    <h3>React Native App</h3>
+                    <p>iOS & Android<br>Zustand · FlashList · Socket.io-client</p>
+                </div>
+                <div class="arrow">⟶</div>
+                <div class="arch-box server">
+                    <div class="icon">⚡</div>
+                    <h3>Express + Socket.io</h3>
+                    <p>Node.js Server<br>JWT Auth · Zod · Rate Limiting</p>
+                </div>
+                <div class="arrow">⟶</div>
+                <div class="arch-box data">
+                    <div class="icon">🗄️</div>
+                    <h3>MongoDB + S3</h3>
+                    <p>Users · Conversations · Messages<br>Presigned URLs for media</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 2. AUTHENTICATION FLOW                             -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">2</span> Authentication Flow</h2>
+            <p class="subtitle">JWT-based auth with access + refresh token rotation</p>
+
+            <div class="sequence">
+                <div class="seq-group">
+                    <div class="seq-group-title">🔐 Login / Register</div>
+
+                    <div class="seq-row">
+                        <div class="seq-entity client">📱 App</div>
+                        <div class="seq-arrow http">POST /api/v1/auth/login { identifier, password }</div>
+                        <div class="seq-entity server">⚡ Express</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Express</div>
+                        <div class="seq-arrow db">Find user by phone/username → bcrypt.compare()</div>
+                        <div class="seq-entity db">🗄️ MongoDB</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Express</div>
+                        <div class="seq-arrow http left">200 { user, accessToken, refreshToken }</div>
+                        <div class="seq-entity client">📱 App</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity client">📱 App</div>
+                        <div class="seq-arrow ws">Store tokens in SecureStore → Connect Socket.io</div>
+                        <div class="seq-entity client">📱 App</div>
+                    </div>
+                </div>
+
+                <div class="seq-group">
+                    <div class="seq-group-title">🔄 Auto Token Refresh (on 401)</div>
+                    <div class="seq-row">
+                        <div class="seq-entity client">📱 App</div>
+                        <div class="seq-arrow http">Any API call → 401 Unauthorized</div>
+                        <div class="seq-entity server">⚡ Express</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity client">📱 App</div>
+                        <div class="seq-arrow http">POST /api/v1/auth/refresh { refreshToken }</div>
+                        <div class="seq-entity server">⚡ Express</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Express</div>
+                        <div class="seq-arrow http left">New accessToken + refreshToken</div>
+                        <div class="seq-entity client">📱 App</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity client">📱 App</div>
+                        <div class="seq-arrow http">Retry original request with new token</div>
+                        <div class="seq-entity server">⚡ Express</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 3. REAL-TIME MESSAGING FLOW                        -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">3</span> Real-Time Messaging Flow</h2>
+            <p class="subtitle">Socket.io with optimistic UI, delivery receipts, and push notifications</p>
+
+            <div class="sequence">
+                <div class="seq-group">
+                    <div class="seq-group-title">💬 Sending a Message</div>
+
+                    <div class="seq-row">
+                        <div class="seq-entity client">📱 Sender</div>
+                        <div class="seq-arrow ws">Optimistic: inject message into UI with ⏳ status</div>
+                        <div class="seq-entity client">📱 Sender</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity client">📱 Sender</div>
+                        <div class="seq-arrow ws">emit("send_message", { conversationId, body, replyTo?,
+                            expiresInSeconds? })</div>
+                        <div class="seq-entity server">⚡ Socket</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Socket</div>
+                        <div class="seq-arrow db">Message.create() → Update conversation.lastMessage</div>
+                        <div class="seq-entity db">🗄️ MongoDB</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Socket</div>
+                        <div class="seq-arrow ws">io.to(room).emit("receive_message", message)</div>
+                        <div class="seq-entity client">📱 Recipient</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Socket</div>
+                        <div class="seq-arrow ws">emit("message_status_update") → ✓✓ delivered</div>
+                        <div class="seq-entity client">📱 Sender</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Socket</div>
+                        <div class="seq-arrow push">sendPushNotification() to offline participants</div>
+                        <div class="seq-entity client">📱 Offline</div>
+                    </div>
+                </div>
+
+                <div class="seq-group">
+                    <div class="seq-group-title">👁️ Read Receipts</div>
+                    <div class="seq-row">
+                        <div class="seq-entity client">📱 Reader</div>
+                        <div class="seq-arrow ws">emit("mark_read", { conversationId, messageIds })</div>
+                        <div class="seq-entity server">⚡ Socket</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Socket</div>
+                        <div class="seq-arrow db">Message.updateMany({ status: "read", $addToSet: readBy })</div>
+                        <div class="seq-entity db">🗄️ MongoDB</div>
+                    </div>
+                    <div class="seq-row">
+                        <div class="seq-entity server">⚡ Socket</div>
+                        <div class="seq-arrow ws">emit("message_status_update") → ✓✓ blue ticks</div>
+                        <div class="seq-entity client">📱 Sender</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 4. MEDIA UPLOAD PIPELINE                           -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">4</span> Media Upload Pipeline</h2>
+            <p class="subtitle">Presigned URLs — server never touches the binary data</p>
+
+            <div class="sequence">
+                <div class="seq-row">
+                    <div class="seq-entity client">📱 App</div>
+                    <div class="seq-arrow http">GET /api/v1/media/presign?type=message&mimeType=image/jpeg</div>
+                    <div class="seq-entity server">⚡ Express</div>
+                </div>
+                <div class="seq-row">
+                    <div class="seq-entity server">⚡ Express</div>
+                    <div class="seq-arrow db">S3 PutObjectCommand → generatePresignedUrl()</div>
+                    <div class="seq-entity db">☁️ AWS S3</div>
+                </div>
+                <div class="seq-row">
+                    <div class="seq-entity server">⚡ Express</div>
+                    <div class="seq-arrow http left">{ uploadUrl, key, publicUrl }</div>
+                    <div class="seq-entity client">📱 App</div>
+                </div>
+                <div class="seq-row">
+                    <div class="seq-entity client">📱 App</div>
+                    <div class="seq-arrow http">PUT uploadUrl (file binary — bypasses server)</div>
+                    <div class="seq-entity db">☁️ AWS S3</div>
+                </div>
+                <div class="seq-row">
+                    <div class="seq-entity client">📱 App</div>
+                    <div class="seq-arrow ws">emit("send_message", { mediaUrl: publicUrl, messageType: "image" })</div>
+                    <div class="seq-entity server">⚡ Socket</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 5. ADVANCED FEATURES                               -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">5</span> Advanced Features</h2>
+            <p class="subtitle">14 features built across the full stack</p>
+
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <div class="emoji">👍</div>
+                    <h4>Message Reactions</h4>
+                    <p>Long-press → emoji picker → socket broadcast to room</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">↩️</div>
+                    <h4>Reply / Quote</h4>
+                    <p>Swipe to reply → inline preview in bubble</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🧵</div>
+                    <h4>Thread Replies</h4>
+                    <p>Tap message → thread view with parent + replies</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">⏳</div>
+                    <h4>Disappearing Messages</h4>
+                    <p>MongoDB TTL index auto-deletes after expiry</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🔍</div>
+                    <h4>Message Search</h4>
+                    <p>Full-text regex search across all conversations</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🖼️</div>
+                    <h4>Media Gallery</h4>
+                    <p>3-column grid with filter tabs per conversation</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">✨</div>
+                    <h4>AI Smart Replies</h4>
+                    <p>Context-aware reply suggestions above input</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🔒</div>
+                    <h4>E2E Encryption</h4>
+                    <p>ECDH key exchange + AES-256-GCM message encryption</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🔔</div>
+                    <h4>Push Notifications</h4>
+                    <p>FCM (Android) + APNs (iOS) for offline users</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">📊</div>
+                    <h4>Unread Badges</h4>
+                    <p>Per-conversation count with red badge indicator</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">⌨️</div>
+                    <h4>Typing Indicator</h4>
+                    <p>Animated bounce dots with 3s auto-timeout</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">✓✓</div>
+                    <h4>Read Receipts</h4>
+                    <p>Single ✓ → double ✓✓ → blue ✓✓ lifecycle</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🟢</div>
+                    <h4>Online Presence</h4>
+                    <p>Real-time status broadcast + green dot indicator</p>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">📎</div>
+                    <h4>Media Sharing</h4>
+                    <p>Camera roll → S3 presigned upload → inline display</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 6. SOCKET EVENT MAP                                -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">6</span> Socket.io Event Map</h2>
+            <p class="subtitle">All real-time events between client and server</p>
+
+            <div style="overflow-x: auto;">
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Direction</th>
+                            <th>Payload</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>send_message</code></td>
+                            <td><span class="dir up">↑ Client</span></td>
+                            <td>{ conversationId, body, messageType, replyTo?, expiresInSeconds? }</td>
+                            <td>Send new message (with ack callback)</td>
+                        </tr>
+                        <tr>
+                            <td><code>receive_message</code></td>
+                            <td><span class="dir down">↓ Server</span></td>
+                            <td>Message object (populated)</td>
+                            <td>Broadcast new message to room</td>
+                        </tr>
+                        <tr>
+                            <td><code>typing_indicator</code></td>
+                            <td><span class="dir up">↑ Client</span></td>
+                            <td>{ conversationId, isTyping }</td>
+                            <td>Start/stop typing indicator</td>
+                        </tr>
+                        <tr>
+                            <td><code>user_typing</code></td>
+                            <td><span class="dir down">↓ Server</span></td>
+                            <td>{ userId, conversationId, isTyping }</td>
+                            <td>Broadcast typing state to room</td>
+                        </tr>
+                        <tr>
+                            <td><code>mark_read</code></td>
+                            <td><span class="dir up">↑ Client</span></td>
+                            <td>{ conversationId, messageIds[] }</td>
+                            <td>Mark messages as read</td>
+                        </tr>
+                        <tr>
+                            <td><code>message_status_update</code></td>
+                            <td><span class="dir down">↓ Server</span></td>
+                            <td>{ messageId, status, conversationId }</td>
+                            <td>Delivery/read receipt update</td>
+                        </tr>
+                        <tr>
+                            <td><code>add_reaction</code></td>
+                            <td><span class="dir up">↑ Client</span></td>
+                            <td>{ messageId, emoji, conversationId }</td>
+                            <td>Add emoji reaction to message</td>
+                        </tr>
+                        <tr>
+                            <td><code>remove_reaction</code></td>
+                            <td><span class="dir up">↑ Client</span></td>
+                            <td>{ messageId, emoji, conversationId }</td>
+                            <td>Remove emoji reaction</td>
+                        </tr>
+                        <tr>
+                            <td><code>reaction_update</code></td>
+                            <td><span class="dir down">↓ Server</span></td>
+                            <td>{ messageId, conversationId, reactions[] }</td>
+                            <td>Broadcast updated reactions array</td>
+                        </tr>
+                        <tr>
+                            <td><code>send_thread_reply</code></td>
+                            <td><span class="dir up">↑ Client</span></td>
+                            <td>{ parentMessageId, conversationId, body }</td>
+                            <td>Reply in a thread (with ack)</td>
+                        </tr>
+                        <tr>
+                            <td><code>thread_reply</code></td>
+                            <td><span class="dir down">↓ Server</span></td>
+                            <td>{ parentMessageId, message }</td>
+                            <td>Broadcast thread reply to room</td>
+                        </tr>
+                        <tr>
+                            <td><code>exchange_e2ee_keys</code></td>
+                            <td><span class="dir both">↔ Both</span></td>
+                            <td>{ targetUserId, publicKey }</td>
+                            <td>E2EE public key exchange</td>
+                        </tr>
+                        <tr>
+                            <td><code>e2ee_key_exchange</code></td>
+                            <td><span class="dir down">↓ Server</span></td>
+                            <td>{ fromUserId, publicKey }</td>
+                            <td>Forward public key to target</td>
+                        </tr>
+                        <tr>
+                            <td><code>user_online</code></td>
+                            <td><span class="dir down">↓ Server</span></td>
+                            <td>{ userId, status }</td>
+                            <td>Online/offline status broadcast</td>
+                        </tr>
+                        <tr>
+                            <td><code>new_conversation</code></td>
+                            <td><span class="dir down">↓ Server</span></td>
+                            <td>Conversation object</td>
+                            <td>Notify new conversation created</td>
+                        </tr>
+                        <tr>
+                            <td><code>join_room</code></td>
+                            <td><span class="dir up">↑ Client</span></td>
+                            <td>conversationId</td>
+                            <td>Join a conversation room</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 7. DATA MODEL                                      -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">7</span> Data Model (MongoDB)</h2>
+            <p class="subtitle">Three collections with compound indexes for performance</p>
+
+            <div class="flow-cards">
+                <div class="flow-card" style="border-left-color: #10B981;">
+                    <h4>👤 Users</h4>
+                    <p>
+                        phoneNumber · username · displayName · profilePictureUrl<br>
+                        status (online/offline/away) · lastSeen<br>
+                        passwordHash · refreshToken<br>
+                        <strong>e2eePublicKey</strong> · <strong>pushToken</strong> · <strong>pushPlatform</strong>
+                    </p>
+                    <span class="tag db">Indexed: username, phoneNumber, status+lastSeen</span>
+                </div>
+                <div class="flow-card" style="border-left-color: #3B82F6;">
+                    <h4>💬 Conversations</h4>
+                    <p>
+                        isGroupChat · groupName · groupAvatarUrl<br>
+                        participants[] · admins[]<br>
+                        lastMessage { text, senderId, timestamp }<br>
+                        <strong>disappearingMessageExpiry</strong>
+                    </p>
+                    <span class="tag db">Indexed: participants+updatedAt, unique 1-on-1</span>
+                </div>
+                <div class="flow-card" style="border-left-color: #F59E0B;">
+                    <h4>📨 Messages</h4>
+                    <p>
+                        conversationId · senderId · messageType · body<br>
+                        mediaUrl · mediaMimeType · mediaThumbnail<br>
+                        status (sent/delivered/read) · readBy[]<br>
+                        <strong>reactions[]</strong> · <strong>replyTo{}</strong> · <strong>threadId</strong> ·
+                        <strong>threadCount</strong><br>
+                        <strong>expiresAt</strong> (TTL) · <strong>isEncrypted</strong>
+                    </p>
+                    <span class="tag db">Indexed: convId+createdAt, threadId+createdAt, TTL on expiresAt</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 8. REST API ENDPOINTS                              -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">8</span> REST API Endpoints</h2>
+            <p class="subtitle">All HTTP endpoints under /api/v1</p>
+
+            <div class="flow-cards">
+                <div class="flow-card">
+                    <h4>🔐 Auth</h4>
+                    <p>
+                        POST /auth/register<br>
+                        POST /auth/login<br>
+                        POST /auth/refresh<br>
+                        POST /auth/logout
+                    </p>
+                    <span class="tag http">JWT + Rate Limited</span>
+                </div>
+                <div class="flow-card">
+                    <h4>👤 Users</h4>
+                    <p>
+                        GET /users/me<br>
+                        PATCH /users/me<br>
+                        GET /users/search?q=<br>
+                        GET /users/:id
+                    </p>
+                    <span class="tag http">Authenticated</span>
+                </div>
+                <div class="flow-card">
+                    <h4>💬 Conversations</h4>
+                    <p>
+                        GET /conversations<br>
+                        POST /conversations<br>
+                        GET /conversations/:id
+                    </p>
+                    <span class="tag http">Authenticated</span>
+                </div>
+                <div class="flow-card">
+                    <h4>📨 Messages</h4>
+                    <p>
+                        GET /messages?conversationId=&before=<br>
+                        POST /messages (fallback)
+                    </p>
+                    <span class="tag http">Cursor Pagination</span>
+                </div>
+                <div class="flow-card">
+                    <h4>📎 Media</h4>
+                    <p>
+                        GET /media/presign?type=&mimeType=
+                    </p>
+                    <span class="tag http">S3 Presigned URL</span>
+                </div>
+                <div class="flow-card">
+                    <h4>🔍 Search</h4>
+                    <p>
+                        GET /search?q=&conversationId=
+                    </p>
+                    <span class="tag http">Regex Full-Text</span>
+                </div>
+                <div class="flow-card">
+                    <h4>🧵 Threads</h4>
+                    <p>
+                        GET /threads?parentMessageId=
+                    </p>
+                    <span class="tag http">Thread Replies</span>
+                </div>
+                <div class="flow-card">
+                    <h4>🖼️ Gallery</h4>
+                    <p>
+                        GET /gallery?conversationId=&messageType=
+                    </p>
+                    <span class="tag http">Media Browser</span>
+                </div>
+                <div class="flow-card">
+                    <h4>✨ Smart Replies</h4>
+                    <p>
+                        GET /smart-replies?conversationId=
+                    </p>
+                    <span class="tag http">AI Suggestions</span>
+                </div>
+                <div class="flow-card">
+                    <h4>🔒 E2EE</h4>
+                    <p>
+                        POST /e2ee/keys<br>
+                        GET /e2ee/keys/:userId<br>
+                        GET /e2ee/keys/conversation/:convId
+                    </p>
+                    <span class="tag http">Key Exchange</span>
+                </div>
+                <div class="flow-card">
+                    <h4>🔔 Push</h4>
+                    <p>
+                        POST /push/register<br>
+                        DELETE /push/unregister
+                    </p>
+                    <span class="tag push">FCM + APNs</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 9. COMPLETE MESSAGE LIFECYCLE                      -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">9</span> Complete Message Lifecycle</h2>
+            <p class="subtitle">From keystroke to blue tick — every step</p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h4>1. ⌨️ User Types</h4>
+                    <p>Client emits <code>typing_indicator({ isTyping: true })</code>. Server broadcasts
+                        <code>user_typing</code> to room. Auto-stops after 3s of silence. Animated bounce dots appear on
+                        recipient's screen.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>2. 📤 Optimistic UI</h4>
+                    <p>Message instantly appears in sender's UI with temp ID (<code>temp_1234...</code>) and ⏳ status.
+                        No waiting for server — feels instant.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>3. 📡 Socket Emit</h4>
+                    <p>Client calls <code>emit("send_message", payload, ack)</code>. Includes optional
+                        <code>replyTo</code>, <code>threadId</code>, <code>expiresInSeconds</code>, and
+                        <code>isEncrypted</code> flags.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>4. 💾 Server Persists</h4>
+                    <p>MongoDB <code>Message.create()</code>. If <code>expiresAt</code> is set, TTL index handles
+                        auto-deletion. Updates <code>Conversation.lastMessage</code> snapshot. Increments
+                        <code>threadCount</code> if thread reply.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>5. 📡 Broadcast to Room</h4>
+                    <p><code>io.to(conversationId).emit("receive_message", message)</code>. All online participants
+                        receive the message instantly via WebSocket.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>6. ✓✓ Delivery Receipt</h4>
+                    <p>Server checks which participants are online (via <code>userToSocket</code> map). If any are
+                        online, updates message status to "delivered" and emits <code>message_status_update</code>.
+                        Sender sees ✓✓.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>7. 🔔 Push Notification</h4>
+                    <p>For offline participants, <code>sendPushNotification()</code> fires via FCM/APNs. Wakes the
+                        device with sender name and message preview.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>8. 👁️ Read Receipt</h4>
+                    <p>When recipient opens the chat, <code>mark_read</code> fires. Server does
+                        <code>Message.updateMany({ status: "read", $addToSet: readBy })</code>. Sender sees blue ✓✓.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>9. 👍 Reactions & Replies</h4>
+                    <p>Long-press opens emoji picker → <code>add_reaction</code> socket event →
+                        <code>reaction_update</code> broadcast. Reply sets <code>replyingTo</code> state → preview bar
+                        appears above input.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>10. ⏳ Disappearing</h4>
+                    <p>If <code>expiresAt</code> was set, MongoDB's TTL monitor automatically deletes the document when
+                        the time expires. The message vanishes from both sides.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 10. FRONTEND STATE ARCHITECTURE                    -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">10</span> Frontend State Architecture</h2>
+            <p class="subtitle">Zustand stores with socket event integration</p>
+
+            <div class="flow-cards">
+                <div class="flow-card" style="border-left-color: #10B981;">
+                    <h4>🔐 authStore</h4>
+                    <p>
+                        user · isAuthenticated · isLoading · error<br>
+                        login() · register() · logout() · fetchProfile() · hydrate()<br>
+                        <em>Auto-registers push token + E2EE keys on login</em>
+                    </p>
+                </div>
+                <div class="flow-card" style="border-left-color: #3B82F6;">
+                    <h4>💬 conversationStore</h4>
+                    <p>
+                        conversations[] · page · hasMore · isLoading<br>
+                        fetchConversations() · createConversation()<br>
+                        addOrUpdateConversation() · updateLastMessage()<br>
+                        <em>Auto-joins socket rooms on fetch</em>
+                    </p>
+                </div>
+                <div class="flow-card" style="border-left-color: #F59E0B;">
+                    <h4>📨 messageStore</h4>
+                    <p>
+                        messagesByConversation{} · typingUsers{} · threadReplies{}<br>
+                        unreadCounts{} · replyingTo{}<br>
+                        sendMessage() · addMessage() · toggleReaction()<br>
+                        setReplyingTo() · markAsRead() · incrementUnread()<br>
+                        <em>Optimistic UI + deduplication + cursor pagination</em>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- 11. FILE STRUCTURE                                 -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div class="flow-section">
+            <h2><span class="step-num">11</span> Complete File Structure</h2>
+            <p class="subtitle">66 files across backend and frontend</p>
+
+            <div class="code-block">
+                <span class="cm">chat-system/</span>
+                ├── <span class="cm">backend/</span> <span class="cm">── 37 TypeScript files</span>
+                │ ├── src/
+                │ │ ├── config/ <span class="cm">── db.ts, index.ts</span>
+                │ │ ├── controllers/ <span class="cm">── 8 controllers</span>
+                │ │ │ ├── authController.ts <span class="cm">── register, login, refresh, logout</span>
+                │ │ │ ├── userController.ts <span class="cm">── profile, search, update</span>
+                │ │ │ ├── conversationController.ts <span class="cm">── CRUD conversations</span>
+                │ │ │ ├── messageController.ts <span class="cm">── fetch, send (REST fallback)</span>
+                │ │ │ ├── mediaController.ts <span class="cm">── presigned URL generation</span>
+                │ │ │ ├── searchController.ts <span class="cm">── full-text search, threads, gallery</span>
+                │ │ │ ├── smartReplyController.ts <span class="cm">── AI reply suggestions</span>
+                │ │ │ ├── e2eeController.ts <span class="cm">── key storage & retrieval</span>
+                │ │ │ └── pushController.ts <span class="cm">── token registration</span>
+                │ │ ├── middleware/ <span class="cm">── auth.ts, rateLimiter.ts, validate.ts</span>
+                │ │ ├── models/ <span class="cm">── User, Conversation, Message</span>
+                │ │ ├── routes/ <span class="cm">── 11 route files</span>
+                │ │ ├── services/ <span class="cm">── s3.ts, push.ts</span>
+                │ │ ├── socket/ <span class="cm">── index.ts (full event gateway)</span>
+                │ │ ├── types/ <span class="cm">── index.ts, express.d.ts</span>
+                │ │ ├── utils/ <span class="cm">── errors.ts, response.ts</span>
+                │ │ ├── app.ts <span class="cm">── Express factory</span>
+                │ │ └── index.ts <span class="cm">── Bootstrap + graceful shutdown</span>
+                │ └── package.json
+                │
+                ├── <span class="cm">frontend/</span> <span class="cm">── 29 TypeScript/TSX files</span>
+                │ ├── App.tsx <span class="cm">── Root: hydrate + socket listeners</span>
+                │ ├── src/
+                │ │ ├── api/client.ts <span class="cm">── Axios + JWT interceptors + all endpoints</span>
+                │ │ ├── components/ <span class="cm">── 7 components</span>
+                │ │ │ ├── ConversationItem.tsx <span class="cm">── Chat list item + unread badge</span>
+                │ │ │ ├── MessageBubble.tsx <span class="cm">── Message + reactions + reply preview + thread</span>
+                │ │ │ ├── ReactionPicker.tsx <span class="cm">── 8-emoji quick picker modal</span>
+                │ │ │ ├── ReactionBubble.tsx <span class="cm">── Grouped reaction display</span>
+                │ │ │ ├── ReplyBar.tsx <span class="cm">── Reply preview above input</span>
+                │ │ │ ├── SmartReplyChips.tsx <span class="cm">── AI suggestion chips</span>
+                │ │ │ └── TypingIndicator.tsx <span class="cm">── Animated bounce dots (Reanimated)</span>
+                │ │ ├── hooks/useSocketListeners.ts <span class="cm">── Socket → Store event wiring</span>
+                │ │ ├── navigation/AppNavigator.tsx <span class="cm">── Auth/Tabs/Chat/Thread/Search/Gallery</span>
+                │ │ ├── screens/ <span class="cm">── 8 screens</span>
+                │ │ │ ├── auth/ <span class="cm">── LoginScreen, RegisterScreen</span>
+                │ │ │ ├── tabs/ <span class="cm">── ChatsScreen, StatusScreen, SettingsScreen</span>
+                │ │ │ └── chat/ <span class="cm">── ChatRoom, NewConversation, Search, Gallery, Thread</span>
+                │ │ ├── socket/index.ts <span class="cm">── Typed socket + all emit helpers</span>
+                │ │ ├── store/ <span class="cm">── authStore, conversationStore, messageStore</span>
+                │ │ ├── theme/index.ts <span class="cm">── Colors, Spacing, FontSize, BorderRadius</span>
+                │ │ ├── types/index.ts <span class="cm">── All shared types + socket event interfaces</span>
+                │ │ └── utils/ <span class="cm">── e2ee.ts, pushNotifications.ts</span>
+                │ └── package.json
+                │
+                ├── .env.example
+                ├── .gitignore
+                └── package.json <span class="cm">── Monorepo root (npm workspaces)</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align: center; padding: 40px 20px; color: #64748B; font-size: 0.85rem;">
+        <p>Chat System Architecture Visualizer — Built with React Native + Express + Socket.io + MongoDB</p>
+        <p style="margin-top: 4px;">66 files · 14 features · 11 REST endpoints · 16 socket events</p>
+    </div>
+
+</body>
+
+</html>
